@@ -83,19 +83,27 @@ function iniciarVLibras() {
       avatar: 'icaro',
       position: 'R',
     });
-
-    // personalização do botão (opcional)
     let tentativas = 0;
-    const esperar = setInterval(() => {
-      const btn = window.VLibrasWidget && window.VLibrasWidget.initBtn;
-      if (btn) {
-        clearInterval(esperar);
-        btn.style.border = '2px solid #F7F5F0';
-        // teste aqui o deslocamento vertical, ex.: btn.style.bottom = '80px';
-      } else if (++tentativas > 30) {
-        clearInterval(esperar);
-      }
-    }, 300);
+      const esperar = setInterval(() =>{ 
+        const raiz = document.getElementById('vlibras-access-wrapper');
+        if (raiz && raiz.shadowRoot) {
+          clearInterval(esperar);
+          const estilo = document.createElement('style');
+          estilo.textContent = `
+            #vlibras-popup { display: none !important; }
+
+            @media (max-width: 47.99rem) {
+              #vlibras-access {
+                top: 30dvh !important;
+                bottom: auto !important;
+              }
+            }
+          `;
+          raiz.shadowRoot.appendChild(estilo);
+        } else if (++tentativas > 30) {
+          clearInterval(esperar);
+        }
+}, 300);
   };
 
   // offline ou bloqueado: o site segue normal, sem erro
