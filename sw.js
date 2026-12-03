@@ -1,9 +1,9 @@
 // A cada deploy que mude QUALQUER arquivo do app (HTML, CSS, JS, imagens), troque este valor.
 // É a troca de um único caractere neste arquivo que faz o navegador instalar a nova versão.
 // Sugestão: 'ciclolocal-AAAA-MM-DD-n' (ex.: 'ciclolocal-2026-11-16-1').
-const VERSAO = 'ciclolocal-2026-11-28-1';
+const VERSAO = 'ciclolocal-2026-12-03-1';
 const ARQUIVOS = [
-  // Páginas (8)
+  // Páginas (9)
   './', './index.html', './selecao-de-perfil.html',
   './perfil-doador.html', './confirmacao-doador.html',
   './perfil-coletor.html', './confirmacao-coletor.html',
@@ -73,12 +73,21 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Arquivos do app: cache primeiro, rede como reserva
+// Arquivos do app: rede primeiro, cache como reserva
   e.respondWith(
-  caches.match(e.request)
-    .then(r => r || fetch(e.request))
-    .catch(() => {
-      if (e.request.mode === 'navigate') return caches.match('./index.html');
-      return new Response('', { status: 503 });
-    })
-)})
+    fetch(e.request, { cache: 'no-cache' })
+      .then(r => {
+        if (r.ok && url.origin === self.location.origin) {
+          const copia = r.clone();
+          caches.open(VERSAO).then(c => c.put(e.request, copia));
+        }
+        return r;
+      })
+      .catch(async () => {
+        const guardado = await caches.match(e.request);
+        if (guardado) return guardado;
+        if (e.request.mode === 'navigate') return caches.match('./index.html');
+        return new Response('', { status: 503 });
+      })
+  );
+});
